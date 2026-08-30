@@ -8,7 +8,9 @@ Davomat, uniforma va savdo-asosli oylik hisoblash tizimi.
 - **Deploy**: Cloudflare Workers (OpenNext Cloudflare adapter)
 - **Ma'lumotlar bazasi**: Cloudflare D1 (SQLite)
 - **Autentifikatsiya**: Custom JWT (`jose`, HS256) + HttpOnly cookie session;
-  parollar Web Crypto PBKDF2-SHA256 (210k iteratsiya) bilan hash qilinadi
+  parollar Web Crypto PBKDF2-SHA256 (100k iteratsiya — Cloudflare Workers
+  runtime'ining PBKDF2 uchun maksimal ruxsat etilgan qiymati) bilan hash
+  qilinadi
 
 ## Loyihani ishga tushirish
 

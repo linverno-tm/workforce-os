@@ -3,11 +3,17 @@
  * runtime'ida native modul sifatida mavjud emas, shuning uchun standart
  * Web Crypto API ishlatiladi — Node va Workers'da bir xil ishlaydi).
  *
+ * Iteratsiya soni Cloudflare Workers'ning PBKDF2 implementatsiyasi
+ * qo'llab-quvvatlaydigan maksimal qiymatga (100_000) cheklangan — undan
+ * yuqorisi "iteration counts above 100000 are not supported" xatosi bilan
+ * ishlamay qoladi (Node'da esa muammosiz ishlaydi, shuning uchun bu faqat
+ * production runtime'da namoyon bo'ladi).
+ *
  * Saqlanadigan format: "pbkdf2-sha256$<iterations>$<saltBase64url>$<hashBase64url>"
  */
 
 const ALGORITHM = "pbkdf2-sha256";
-const ITERATIONS = 210_000;
+const ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const KEY_LENGTH_BITS = 256;
 
