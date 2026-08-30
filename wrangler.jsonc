@@ -12,13 +12,12 @@
     {
       "binding": "DB",
       "database_name": "workforce-os-db",
-      "database_id": "REPLACE_WITH_REAL_D1_DATABASE_ID",
+      "database_id": "ba2073ec-f14e-4e1a-9b07-70eca3cfef99",
       "migrations_dir": "migrations"
     }
-  ],
-  "vars": {
-    // Local/dev fallback secret. In production, set with:
-    //   npx wrangler secret put JWT_SECRET
-    "JWT_SECRET": "dev-only-insecure-secret-change-me"
-  }
+  ]
+  // JWT_SECRET is NOT set here — it's a production secret managed via
+  // `npx wrangler secret put JWT_SECRET`. A `vars` entry with the same name
+  // would silently overwrite that secret on every deploy. For local dev,
+  // put a dev-only value in `.dev.vars` (gitignored, never committed).
 }
