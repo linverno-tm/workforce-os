@@ -20,6 +20,9 @@ npm install
 # Lokal D1 bazasini migratsiyalash
 npm run db:migrate:local
 
+# Lokal JWT kaliti (.dev.vars gitignore'da, commit qilinmaydi)
+echo "JWT_SECRET=$(openssl rand -base64 32)" > .dev.vars
+
 # Dev server (Next.js, Node runtime — tez iteratsiya uchun)
 npm run dev
 ```
@@ -51,8 +54,8 @@ npm run build    # next build — TypeScript va production build tekshiruvi
 2. Remote migratsiyani qo'llang: `npm run db:migrate:remote`
 3. `JWT_SECRET`ni maxfiy (secret) sifatida sozlang:
    `npx wrangler secret put JWT_SECRET`
-   (`wrangler.jsonc`dagi `vars.JWT_SECRET` faqat lokal/dev uchun fallback —
-   productionda **albatta** secret bilan almashtiring.)
+   (Uni `wrangler.jsonc`dagi `vars` ichiga yozmang: u har deploy'da secret
+   ustidan yozilib ketadi.)
 4. `npm run cf:deploy`
 
 ## Arxitektura va qabul qilingan taxminlar
