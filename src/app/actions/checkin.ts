@@ -34,7 +34,7 @@ export async function checkinAction(token: string): Promise<CheckinResult> {
   }
 
   const now = new Date();
-  await recordCheckin({
+  const { created } = await recordCheckin({
     employeeId: employee.id,
     date: today,
     checkinTime: now.toISOString(),
@@ -42,7 +42,7 @@ export async function checkinAction(token: string): Promise<CheckinResult> {
   });
 
   revalidatePath(`/checkin/${token}`);
-  return { success: true };
+  return created ? { success: true } : { alreadyCheckedIn: true, success: true };
 }
 
 const salesSchema = z.object({

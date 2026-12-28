@@ -18,13 +18,16 @@ export async function recordCheckin(params: {
   date: string;
   checkinTime: string;
   isLate: boolean;
-}): Promise<AttendanceRow> {
+}): Promise<{ row: AttendanceRow; created: boolean }> {
   const db = await getDb();
   const id = crypto.randomUUID();
+  // Ikki so'rov bir vaqtda kelsa, birinchisi yozadi, ikkinchisi UNIQUE
+  // xatosiga uchramasdan mavjud yozuvni oladi.
   await db
     .prepare(
       `INSERT INTO attendance (id, employee_id, date, checkin_time, is_late)
-       VALUES (?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (employee_id, date) DO NOTHING`
     )
     .bind(
       id,
@@ -34,12 +37,9 @@ export async function recordCheckin(params: {
       params.isLate ? 1 : 0
     )
     .run();
-  const row = await db
-    .prepare("SELECT * FROM attendance WHERE id = ?")
-    .bind(id)
-    .first<AttendanceRow>();
+  const row = await findAttendanceForDate(params.employeeId, params.date);
   if (!row) throw new Error("Davomat yozuvini yaratishda xatolik");
-  return row;
+  return { row, created: row.id === id };
 }
 
 export async function listAttendanceForEmployee(
