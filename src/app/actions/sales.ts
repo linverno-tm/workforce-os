@@ -9,6 +9,7 @@ import {
   reviewSalesPeriod,
   upsertSalesPeriodAmount,
 } from "@/lib/db/sales-periods";
+import { isValidSalesPeriod } from "@/lib/period/period";
 import type { FormState } from "@/app/actions/employees";
 
 export async function reviewSalesPeriodAction(
@@ -59,6 +60,10 @@ export async function managerSetSalesAction(
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Ma'lumotlar noto'g'ri" };
+  }
+
+  if (!isValidSalesPeriod(parsed.data.periodStart, parsed.data.periodEnd)) {
+    return { error: "Savdo davri noto'g'ri, sahifani yangilang" };
   }
 
   await upsertSalesPeriodAmount({
