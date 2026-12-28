@@ -7,7 +7,7 @@ import { findManagerById } from "@/lib/db/managers";
 import { findAttendanceForDate, recordCheckin } from "@/lib/db/attendance";
 import { upsertSalesPeriodAmount, findSalesPeriod } from "@/lib/db/sales-periods";
 import { isLateCheckin } from "@/lib/attendance/is-late";
-import { todayTashkentString } from "@/lib/period/period";
+import { isValidSalesPeriod, todayTashkentString } from "@/lib/period/period";
 import type { FormState } from "@/app/actions/employees";
 
 export interface CheckinResult {
@@ -69,6 +69,10 @@ export async function employeeSetSalesAction(
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Ma'lumotlar noto'g'ri" };
+  }
+
+  if (!isValidSalesPeriod(parsed.data.periodStart, parsed.data.periodEnd)) {
+    return { error: "Savdo davri noto'g'ri, sahifani yangilang" };
   }
 
   const existing = await findSalesPeriod(

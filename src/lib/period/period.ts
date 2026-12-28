@@ -90,3 +90,29 @@ export function currentMonthKey(now: Date = new Date()): string {
 export function monthKeyFromPeriodStart(periodStart: string): string {
   return periodStart.slice(0, 7);
 }
+
+/**
+ * Juftlik haqiqiy 10-kunlik davrga aniq mos keladimi va hali boshlanmagan
+ * davr emasmi. Oylik shu davrlar yig'indisidan hisoblanadi, shuning uchun
+ * kesishadigan yoki o'ylab topilgan davr savdoni ikki marta qo'shib yuboradi.
+ */
+export function isValidSalesPeriod(
+  periodStart: string,
+  periodEnd: string,
+  now: Date = new Date()
+): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(periodStart);
+  if (!match) return false;
+
+  const [year, month, day] = match.slice(1).map(Number);
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+    return false;
+  }
+
+  const expected = periodForDate({ year, month, day });
+  return (
+    expected.periodStart === periodStart &&
+    expected.periodEnd === periodEnd &&
+    periodStart <= todayTashkentString(now)
+  );
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   currentSalesPeriod,
   daysInMonth,
+  isValidSalesPeriod,
   periodForDate,
   todayTashkentString,
 } from "./period";
@@ -89,5 +90,31 @@ describe("Toshkent vaqt zonasi konvertatsiyasi (UTC+5)", () => {
       periodStart: "2026-08-21",
       periodEnd: "2026-08-31",
     });
+  });
+});
+
+describe("isValidSalesPeriod", () => {
+  const now = new Date("2026-08-15T10:00:00Z");
+
+  it("joriy va o'tgan davrlarni qabul qiladi", () => {
+    expect(isValidSalesPeriod("2026-08-11", "2026-08-20", now)).toBe(true);
+    expect(isValidSalesPeriod("2026-08-01", "2026-08-10", now)).toBe(true);
+    expect(isValidSalesPeriod("2028-02-21", "2028-02-29", new Date("2028-03-01T00:00:00Z"))).toBe(true);
+  });
+
+  it("chegaralari mos kelmaydigan davrni rad etadi", () => {
+    expect(isValidSalesPeriod("2026-08-01", "2026-08-05", now)).toBe(false);
+    expect(isValidSalesPeriod("2026-08-02", "2026-08-10", now)).toBe(false);
+    expect(isValidSalesPeriod("2026-08-01", "2026-08-20", now)).toBe(false);
+  });
+
+  it("hali boshlanmagan davrni rad etadi", () => {
+    expect(isValidSalesPeriod("2026-08-21", "2026-08-31", now)).toBe(false);
+  });
+
+  it("sana bo'lmagan qiymatni rad etadi", () => {
+    expect(isValidSalesPeriod("", "", now)).toBe(false);
+    expect(isValidSalesPeriod("2026-13-01", "2026-13-10", now)).toBe(false);
+    expect(isValidSalesPeriod("bugun", "ertaga", now)).toBe(false);
   });
 });
